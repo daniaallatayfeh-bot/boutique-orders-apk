@@ -18,19 +18,23 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Install Gradle
+      run: |
+        wget https://services.gradle.org/distributions/gradle-8.7-bin.zip
+        unzip -d /opt/gradle gradle-8.7-bin.zip
+        echo "GRADLE_HOME=/opt/gradle/gradle-8.7" >> $GITHUB_ENV
+        echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
+
     - name: Unzip project
       run: unzip -o *.zip -d project
 
-    - name: Find and build with Gradle
+    - name: Build with Gradle
       run: |
-        GRADLEW=$(find project -name gradlew -type f | head -n 1)
-        echo "Found gradlew at: $GRADLEW"
-        chmod +x "$GRADLEW"
-        cd $(dirname "$GRADLEW")
-        ./gradlew assembleDebug
+        cd project
+        gradle assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: project/**/build/outputs/apk/debug/*.apk
+        path: project/app/build/outputs/apk/debug/*.apk
