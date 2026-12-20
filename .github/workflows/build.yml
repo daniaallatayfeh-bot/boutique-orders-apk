@@ -1,0 +1,40 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Unzip project
+      run: unzip -o *.zip -d project
+
+    - name: Find gradlew
+      run: find project -name gradlew -type f
+
+    - name: Grant execute permission
+      run: find project -name gradlew -type f -exec chmod +x {} \;
+
+    - name: Build with Gradle
+      run: |
+        GRADLEW=$(find project -name gradlew -type f | head -n 1)
+        cd $(dirname $GRADLEW)
+        ./gradlew assembleDebug
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-debug
+        path: project/**/build/outputs/apk/debug/*.apk
