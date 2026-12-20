@@ -21,16 +21,12 @@ jobs:
     - name: Unzip project
       run: unzip -o *.zip -d project
 
-    - name: Find gradlew
-      run: find project -name gradlew -type f
-
-    - name: Grant execute permission
-      run: find project -name gradlew -type f -exec chmod +x {} \;
-
-    - name: Build with Gradle
+    - name: Find and build with Gradle
       run: |
         GRADLEW=$(find project -name gradlew -type f | head -n 1)
-        cd $(dirname $GRADLEW)
+        echo "Found gradlew at: $GRADLEW"
+        chmod +x "$GRADLEW"
+        cd $(dirname "$GRADLEW")
         ./gradlew assembleDebug
 
     - name: Upload APK
